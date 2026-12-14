@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why buses bunch</title>
+  <link rel="stylesheet" href="theme.css">
+  <script defer src="deck.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <main aria-label="Presentation">
+    <section id="opening" class="bookend" aria-labelledby="title">
+      <div>
+        <p class="label">City rhythms &nbsp; / &nbsp; Transport</p>
+        <h1 id="title">Why buses<br>bunch<span>.</span></h1>
+        <p class="lead">You wait ten minutes for a bus.<br>Then two turn up together.</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <img class="scene" src="media/city.svg" alt="">
+        <img class="vehicle" src="media/bus.svg" alt="">
+      </div>
+    </section>
+
+    <section id="street" class="cinema" aria-labelledby="clip-title" hidden>
+      <video src="media/arrivals.webm" poster="media/city.svg" muted playsinline preload="auto"
+             aria-label="One bus passes the stop. After a long gap, two more pass in quick succession."></video>
+      <div class="caption">
+        <h2 id="clip-title">Watch the stop</h2>
+        <p>1 second = 2 minutes</p>
+        <p data-media-error hidden>One bus passes, then a pair follows after a long wait.</p>
+      </div>
+    </section>
+
+    <section id="spacing" class="comparison" aria-labelledby="comparison-title" hidden>
+      <p class="label">Arrival times &nbsp; / &nbsp; One stop</p>
+      <h2 id="comparison-title">Three buses in twelve minutes</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>On schedule</figcaption>
+          <div class="timeline" style="--middle: 50%">
+            <img src="media/bus.svg" alt=""><img src="media/bus.svg" alt=""><img src="media/bus.svg" alt="">
+            <b>6 min</b><b>6 min</b>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Middle bus runs late</figcaption>
+          <div class="timeline" style="--middle: 83.333%">
+            <img src="media/bus.svg" alt=""><img src="media/bus.svg" alt=""><img src="media/bus.svg" alt="">
+            <b>10 min</b><b>2 min</b>
+          </div>
+        </figure>
+      </div>
+      <p class="lead">The same number of buses can leave someone waiting four minutes longer.</p>
+    </section>
+
+    <section id="feedback" class="reveal" aria-labelledby="reveal-title" hidden>
+      <div>
+        <p class="label">At the next stop</p>
+        <h2 id="reveal-title">One delay<br>feeds the next<span>.</span></h2>
+      </div>
+      <ol aria-live="polite">
+        <li><strong>A bus runs late.</strong> More people gather at the stop.</li>
+        <li data-step hidden><strong>Boarding takes longer.</strong> The late bus falls further behind.</li>
+        <li data-step hidden><strong>The next bus catches up.</strong> Fewer people are left to pick up.</li>
+      </ol>
+    </section>
+
+    <section id="dispatch" class="demo" aria-labelledby="demo-title" hidden>
+      <p class="label">Live experiment</p>
+      <h2 id="demo-title">Delay the middle bus</h2>
+      <p class="lead">Keep the first and last arrivals fixed. How close can the last two get?</p>
+      <div class="actions">
+        <button data-open>Open simulator ↗</button>
+        <button data-fallback aria-expanded="false" aria-controls="snapshot">Show worked example</button>
+      </div>
+      <div id="baseline">
+        <p class="lead">On schedule, the middle bus splits the wait evenly.</p>
+        <div class="timeline" style="--middle: 50%">
+          <img src="media/bus.svg" alt=""><img src="media/bus.svg" alt=""><img src="media/bus.svg" alt="">
+          <b>6 min</b><b>6 min</b>
+        </div>
+      </div>
+      <div id="snapshot" hidden>
+        <p class="lead">A four-minute delay changes two six-minute gaps into a long wait and a short one.</p>
+        <div class="timeline" style="--middle: 83.333%">
+          <img src="media/bus.svg" alt=""><img src="media/bus.svg" alt=""><img src="media/bus.svg" alt="">
+          <b>10 min</b><b>2 min</b>
+        </div>
+      </div>
+    </section>
+
+    <section id="question" class="bookend closing" aria-labelledby="closing-title" hidden>
+      <div>
+        <p class="label">Your turn &nbsp; / &nbsp; Dispatch</p>
+        <h2 id="closing-title">Which bus<br>would you<br>hold<span>?</span></h2>
+        <p class="lead">Who gains time, and who has to wait?</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <img class="scene" src="media/city.svg" alt="">
+        <img class="vehicle" src="media/bus.svg" alt="">
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Slide controls">
+    <output id="position" aria-live="polite"></output>
+    <div class="controls">
+      <button data-key="p" hidden><kbd>P</kbd> <span>Play</span></button>
+      <button data-key="m" hidden><kbd>M</kbd> <span>Unmute</span></button>
+      <button data-key="r"><kbd>R</kbd> Replay</button>
+      <button data-key="s"><kbd>S</kbd> Skip</button>
+      <button data-key="ArrowLeft" aria-label="Previous">←</button>
+      <button data-key="ArrowRight" aria-label="Next">→</button>
+    </div>
+  </nav>
+
+  <script id="model" type="application/json">{"interval":6,"maxDelay":5}</script>
+  <div id="simulator" hidden>
+    <article>
+      <p class="label">Arrival simulator</p>
+      <h2>Delay the middle bus</h2>
+      <div class="timeline">
+        <img src="media/bus.svg" alt=""><img src="media/bus.svg" alt=""><img src="media/bus.svg" alt="">
+        <b></b><b></b>
+      </div>
+      <label>Delay <output></output><input type="range" min="0" value="0"></label>
+      <button>Return to talk</button>
+    </article>
+  </div>
+</body>
+</html>
