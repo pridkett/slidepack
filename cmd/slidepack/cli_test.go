@@ -109,7 +109,7 @@ func TestTopLevelHelp(t *testing.T) {
 		if code != exitOK {
 			t.Errorf("%v exited %d", args, code)
 		}
-		for _, want := range []string{"USAGE", "COMMANDS", "EXIT CODES", "LEARN MORE", "pack", "unpack", "validate", "inspect"} {
+		for _, want := range []string{"USAGE", "COMMANDS", "EXIT CODES", "LEARN MORE", "pack", "unpack", "validate", "inspect", "serve"} {
 			if !strings.Contains(out, want) {
 				t.Errorf("%v help is missing %q", args, want)
 			}
@@ -239,7 +239,7 @@ func TestHelpJSONDescribesTheWholeInterface(t *testing.T) {
 			}
 		}
 	}
-	for _, want := range []string{"pack", "unpack", "validate", "inspect", "version", "help"} {
+	for _, want := range []string{"pack", "unpack", "validate", "inspect", "serve", "version", "help"} {
 		if !names[want] {
 			t.Errorf("help --json does not describe %q", want)
 		}
@@ -535,7 +535,8 @@ func TestValidatePackedFile(t *testing.T) {
 	}
 }
 
-func TestValidateDetectsACorruptPayload(t *testing.T) {
+func corruptFixture(t *testing.T) string {
+	t.Helper()
 	out := packFixture(t, "basic")
 	body, err := os.ReadFile(out)
 	if err != nil {
@@ -555,8 +556,11 @@ func TestValidateDetectsACorruptPayload(t *testing.T) {
 	}
 	corrupt := filepath.Join(t.TempDir(), "corrupt.html")
 	mustWriteBytes(t, corrupt, body)
+	return corrupt
+}
 
-	code, stdout, _ := capture(t, "validate", corrupt)
+func TestValidateDetectsACorruptPayload(t *testing.T) {
+	code, stdout, _ := capture(t, "validate", corruptFixture(t))
 	if code == exitOK {
 		t.Fatalf("validate accepted a corrupted payload:\n%s", stdout)
 	}

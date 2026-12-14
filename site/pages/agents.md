@@ -39,7 +39,7 @@ what to change.
   "$schema": "https://slidepack.dev/schema/cli-interface/v1",
   "name": "slidepack",
   "formatVersion": 1,
-  "commands": [ "…pack, unpack, validate, inspect, version, help…" ],
+  "commands": [ "…pack, unpack, validate, inspect, serve, version, help…" ],
   "exitCodes": [ { "code": 3, "name": "invalid", "summary": "…" } ],
   "diagnostics": [
     {

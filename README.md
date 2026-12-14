@@ -31,6 +31,8 @@ the `.html` as generated output, and both problems go away.
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
 - [Commands](#commands)
+  - [Present on another laptop](#present-on-another-laptop)
+  - [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
 - [What a presentation may contain](#what-a-presentation-may-contain)
 - [Reproducible output](#reproducible-output)
 - [Browser support](#browser-support)
@@ -230,6 +232,77 @@ costs a file read and a JSON parse.
 | `--files` | Print only the file paths, one per line. |
 | `--digests` | Add a full SHA-256 column to the listing. |
 
+### `slidepack serve <file.html>`
+
+For local preview, run this in a terminal and open the printed URL.
+
+```bash
+slidepack serve talk.html
+# Open http://127.0.0.1:8787/
+```
+
+Only this computer can connect by default. Press **Ctrl+C** to stop.
+If the port is busy, use `--port 0` to pick a free port or choose a port
+from 1 to 65535. The printed URL includes the actual port.
+
+`serve` runs the same packed-file checks as `validate` before listening.
+It holds the validated HTML in memory and serves it unchanged. Restart after
+repacking. Only `GET /` and `HEAD /` are available. Other paths return 404,
+including the filename, neighboring files and embedded asset paths. Other
+methods at `/` return 405. You can still double-click the file offline.
+
+#### Present on another laptop
+
+On the Mac, find the IP address of the active interface in Network settings.
+Replace the example address with that IP and run the following command.
+
+```bash
+slidepack serve talk.html --listen 192.168.1.42 --port 9000
+```
+
+On the other laptop, open the printed URL (here, `http://192.168.1.42:9000/`).
+Both devices need to be able to reach each other on the LAN. Check that
+the Mac firewall permits incoming connections on the chosen port and that
+Wi-Fi client isolation or a VPN isn't blocking them. Prefer the specific
+LAN address over `0.0.0.0`, which listens on every IPv4 interface.
+
+**Use a trusted network.** HTTP is unencrypted and there is no login.
+Anyone who can reach the server can download the entire package, including
+unused files. Check `slidepack inspect --files talk.html` before sharing.
+Each browser navigates independently.
+
+#### HTTPS with a reverse proxy
+
+Keep `slidepack serve talk.html` on its loopback default. Use a dedicated
+hostname that resolves to the Mac's LAN IP and a certificate for that name
+trusted by the other laptop. A dedicated origin keeps the deck's JavaScript
+separate from other applications. On plain LAN HTTP, browsers may withhold
+[Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/subtle)
+and the runtime may skip its own digest check. The CLI always validates
+before serving.
+
+For example, save this as `Caddyfile` on the Mac. Replace the hostname, LAN
+IP and [certificate and key paths](https://caddyserver.com/docs/caddyfile/directives/tls)
+with your own.
+
+```caddyfile
+{
+    auto_https disable_redirects
+}
+
+https://slides.example.com:8443 {
+    bind 192.168.1.42
+    tls /path/to/fullchain.pem /path/to/key.pem
+    reverse_proxy 127.0.0.1:8787
+}
+```
+
+In a second terminal run `caddy run --config ./Caddyfile`. Open
+`https://slides.example.com:8443/` on the laptop using your hostname.
+The [reverse proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+handles TLS. Restrict access at the proxy or firewall if needed. Press
+Ctrl+C in both terminals when done.
+
 ### `slidepack version`
 
 Also `slidepack --version` and `slidepack -v`. Add `--json` to read it from a
@@ -371,7 +444,7 @@ Requirements for viewing:
   explanation, not a blank page.
 - The browser needs `DecompressionStream` — Chrome 80+, Firefox 113+, Edge
   80+, Safari 16.4+. Older browsers get a clear message naming the problem.
-- No server. No extension. No network.
+- Opening a packed file directly needs no server, extension or network.
 
 If loading fails for any reason, the file shows a readable error panel naming
 the reason, with full diagnostics in the console. It never sits on "Loading"
@@ -383,7 +456,7 @@ and never shows a blank page.
 
 > A slidepack presentation is HTML and JavaScript. Opening one executes the
 > JavaScript contained in that presentation with the privileges browsers
-> normally grant a local HTML document. **Only open presentations from sources
+> normally grant that file or web origin. **Only open presentations from sources
 > you trust.**
 
 This is the same trust decision as opening any `.html` file someone sends you.
@@ -435,7 +508,7 @@ severity, what it means, and a remedy saying what to change.
   "$schema": "https://slidepack.dev/schema/cli-interface/v1",
   "name": "slidepack",
   "formatVersion": 1,
-  "commands": [ /* pack, unpack, validate, inspect, version, help */ ],
+  "commands": [ /* pack, unpack, validate, inspect, serve, version, help */ ],
   "exitCodes": [ { "code": 3, "name": "invalid", "summary": "…" } ],
   "diagnostics": [
     {

@@ -79,7 +79,7 @@ def check_help(binary: str) -> None:
             check(opt.get("type") in ("string", "boolean"),
                   f"option {opt.get('name')!r} has unexpected type {opt.get('type')!r}")
 
-    for required in ("pack", "unpack", "validate", "inspect", "version", "help"):
+    for required in ("pack", "unpack", "validate", "inspect", "serve", "version", "help"):
         check(required in names, f"help --json does not describe the {required!r} command")
 
     exit_codes = doc.get("exitCodes") or []
