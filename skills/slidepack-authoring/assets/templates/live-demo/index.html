@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Why buses bunch</title>
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="controls.css">
+  <script defer src="presenter.js"></script>
   <script defer src="deck.js"></script>
   <script defer src="demo.js"></script>
 </head>
-<body>
+<body data-duration="240">
   <main aria-label="Presentation">
     <section id="opening" class="bookend" aria-labelledby="title">
       <div>
@@ -61,8 +63,8 @@
       </div>
       <ol aria-live="polite">
         <li><strong>A bus runs late.</strong> More people gather at the stop.</li>
-        <li data-step hidden><strong>Boarding takes longer.</strong> The late bus falls further behind.</li>
-        <li data-step hidden><strong>The next bus catches up.</strong> Fewer people are left to pick up.</li>
+        <li data-step data-label="Boarding time" hidden><strong>Boarding takes longer.</strong> The late bus falls further behind.</li>
+        <li data-step data-label="The following bus" hidden><strong>The next bus catches up.</strong> Fewer people are left to pick up.</li>
       </ol>
     </section>
 
@@ -104,16 +106,60 @@
   </main>
 
   <nav aria-label="Slide controls">
-    <output id="position" aria-live="polite"></output>
-    <div class="controls">
-      <button data-key="p" hidden><kbd>P</kbd> <span>Play</span></button>
-      <button data-key="m" hidden><kbd>M</kbd> <span>Unmute</span></button>
-      <button data-key="r"><kbd>R</kbd> Replay</button>
-      <button data-key="s"><kbd>S</kbd> Skip</button>
-      <button data-key="ArrowLeft" aria-label="Previous">←</button>
-      <button data-key="ArrowRight" aria-label="Next">→</button>
+    <div id="track" role="group" aria-label="Slide progress"></div>
+    <div class="bar">
+      <button data-key="PageUp" aria-label="Previous slide" title="Previous slide (Shift + Left or Page Up)">⇤</button>
+      <button data-key="ArrowLeft" aria-label="Previous reveal" title="Back one step (Left or Backspace)">←</button>
+      <button data-key="/" title="Go to a slide"><output id="position" aria-live="polite"></output></button>
+      <button data-key="ArrowRight" aria-label="Next" title="Reveal or advance (Right)">→</button>
+      <span id="build"></span>
+      <div class="tools">
+        <button data-key="p" hidden><kbd>P</kbd> <span>Play</span></button>
+        <button data-key="m"><kbd>M</kbd> <span>Mute</span></button>
+        <button data-key="r"><kbd>R</kbd> Replay</button>
+        <button data-key="s"><kbd>S</kbd> Skip</button>
+      </div>
+      <button data-key="/"><kbd>/</kbd> Search</button>
+      <button data-key="n"><kbd>N</kbd> Notes</button>
+      <button data-key="?"><kbd>?</kbd> Keys</button>
+      <button data-key="fullscreen" title="Full screen (Shift+F)" aria-label="Full screen" aria-keyshortcuts="Shift+F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+      <button data-key="h" title="Hide toolbar (H to restore)" aria-label="Hide toolbar">⌄</button>
     </div>
   </nav>
+  <dialog id="finder" aria-labelledby="find-title">
+    <div class="dialog-head"><h2 id="find-title">Find a slide</h2><button data-close>Close <kbd>Esc</kbd></button></div>
+    <input type="search" id="query" aria-label="Slide number or search text" placeholder="Slide number or keyword" autocomplete="off">
+    <div id="results" aria-label="Matching slides"></div>
+    <p class="hint">↑ ↓ Select &nbsp; · &nbsp; Enter to jump</p>
+  </dialog>
+  <dialog id="shortcuts" aria-labelledby="key-title">
+    <div class="dialog-head"><h2 id="key-title">Keyboard shortcuts</h2><button data-close>Close <kbd>Esc</kbd></button></div>
+    <dl>
+      <dt>Enter</dt><dd>Reveal or advance</dd>
+      <dt>Space · → · PgDn</dt><dd>Reveal or advance</dd>
+      <dt>← · Backspace</dt><dd>Back one step, including reveals</dd>
+      <dt>Shift+← · PgUp</dt><dd>Previous slide, first view</dd>
+      <dt>Home · End</dt><dd>First or last slide</dd>
+      <dt>/ · 0–9</dt><dd>Search or jump by number</dd>
+      <dt>N</dt><dd>Open the presenter window</dd>
+      <dt>R · S</dt><dd>Replay or skip</dd>
+      <dt>P · M</dt><dd>Play or pause clip · Toggle sound</dd>
+      <dt>F</dt><dd>Toggle the live demo fallback</dd>
+      <dt>Shift+F</dt><dd>Full screen on this display · Esc to exit</dd>
+      <dt>H</dt><dd>Hide or restore the toolbar</dd>
+      <dt>? · Esc</dt><dd>Show help · Close a panel</dd>
+    </dl>
+  </dialog>
+  <dialog id="screen-help" aria-labelledby="screen-title">
+    <div class="dialog-head"><h2 id="screen-title">Full screen unavailable</h2><button data-close>Close <kbd>Esc</kbd></button></div>
+    <p>Use the browser’s full screen command on the presentation display. Press H to hide the deck toolbar.</p>
+  </dialog>
+  <dialog id="blocked" aria-labelledby="block-title">
+    <div class="dialog-head"><h2 id="block-title">Notes window blocked</h2><button data-close>Close <kbd>Esc</kbd></button></div>
+    <p>Allow pop-ups for this file and press N again.</p>
+    <button id="show-here" hidden>Show private notes on this screen</button>
+    <div id="local-notes" hidden></div>
+  </dialog>
 
   <script id="model" type="application/json">{"interval":6,"maxDelay":5}</script>
   <div id="simulator" hidden>

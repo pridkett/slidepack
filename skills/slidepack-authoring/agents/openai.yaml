@@ -1,4 +1,4 @@
 interface:
   display_name: "Slide Pack Authoring"
   short_description: "Create and test offline Slide Pack HTML talks"
-  default_prompt: "Use $slidepack-authoring to build and test an offline HTML talk with a live demo and a separate cue sheet."
+  default_prompt: "Use $slidepack-authoring to build and test an offline HTML talk with standard controls, synchronized notes, a printable guide and separate presenter and audience builds."

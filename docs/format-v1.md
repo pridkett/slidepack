@@ -493,8 +493,14 @@ Never write a file before step 11 has passed for the whole archive.
 
 The runtime is first-party JavaScript with no third-party dependencies. It
 uses no `eval()` and no `new Function()`, and defines a single global,
-`window.slidepack`, a frozen object carrying the format version and a
-diagnostics record.
+`window.slidepack`, a frozen object carrying the format version, the
+diagnostics record and a `toggleFullscreen()` command. This optional method
+returns a promise and requires user activation. A deck can call
+`window.parent.slidepack?.toggleFullscreen?.()` from a click handler and
+handle rejection if the browser denies fullscreen. Check for the method
+when targeting older readers. The reader also handles unconsumed Shift+F
+keypresses outside editable fields. It requests fullscreen on the outer
+document so the same shortcut works in local files.
 
 ### 10.1 Sequence
 

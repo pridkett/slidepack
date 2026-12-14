@@ -33,7 +33,7 @@ function buildCopy(info) {
   validate(packed);
   const files = execFileSync(cli, ['inspect', '--files', packed], { encoding: 'utf8' });
   expect(files.trim().split('\n')).toEqual([
-    'deck.js', 'demo.js', 'index.html', 'media/arrivals.webm', 'media/bus.svg', 'media/city.svg', 'theme.css',
+    'controls.css', 'deck.js', 'demo.js', 'index.html', 'media/arrivals.webm', 'media/bus.svg', 'media/city.svg', 'presenter.js', 'theme.css',
   ]);
   return packed;
 }
@@ -171,3 +171,105 @@ for (const width of [1280, 1920]) {
     }
   });
 }
+
+test('the two builds keep cues private and synchronize the presenter', async ({ page }, info) => {
+  const copy = info.outputPath('example');
+  const cli = process.env.SLIDEPACK_BIN || join(artifacts, 'slidepack');
+  cpSync(template, join(copy, 'deck'), { recursive: true });
+  cpSync(join(template, '../../build.py'), join(copy, 'build.py'));
+  const cues = join(copy, 'cues.html');
+  cpSync(join(template, '../../presenter-cues.html'), cues);
+  const build = () => execFileSync('python3', [join(copy, 'build.py')], {
+    env: { ...process.env, SLIDEPACK_BIN: cli }, stdio: 'pipe'
+  });
+  const path = name => join(copy, 'dist', name + '.html');
+  const phrase = 'Ask for a show of hands';
+  build();
+  for (const name of ['audience', 'presenter']) {
+    const unpacked = join(copy, name);
+    execFileSync(cli, ['unpack', path(name), '-o', unpacked]);
+    const source = readFileSync(join(unpacked, 'index.html'), 'utf8');
+    expect(source.includes(phrase)).toBe(name === 'presenter');
+    expect(source.includes('id="speaker-notes"')).toBe(name === 'presenter');
+  }
+  expect(readFileSync(join(copy, 'deck/index.html'), 'utf8')).not.toContain(phrase);
+  writeFileSync(cues, readFileSync(cues, 'utf8').replace('#opening', '#missing'));
+  expect(build).toThrow(/unknown slide cue/);
+
+  const record = watch(page);
+  await denyNetwork(page);
+  async function load(name) {
+    await page.goto(pathToFileURL(path(name)).href);
+    await page.waitForFunction(() => window.slidepack?.diagnostics.stage === 'ready');
+    return page.frames().find(f => f !== page.mainFrame());
+  }
+  const press = key => page.keyboard.press(key);
+  const audience = await load('audience');
+  await expect(audience.locator('[data-key=n]')).toContainText('Timer');
+  await audience.evaluate(() => { window.open = () => null; });
+  await press('n');
+  await expect(audience.locator('#blocked')).toBeVisible();
+  await expect(audience.locator('#show-here')).toBeHidden();
+
+  const frame = await load('presenter');
+  const nav = frame.locator('nav');
+  await frame.locator('#opening h1').click();
+  await expect(frame.locator('#street')).toBeVisible();
+  await press('Home');
+  await press('Shift+f');
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await expect(nav).toBeHidden();
+  await press('Shift+f');
+  await expect(nav).toBeVisible();
+  await press('h');
+  await expect(nav).toBeHidden();
+  await press('h');
+  await press('?');
+  await expect(frame.locator('#shortcuts')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('keys.png') });
+  await press('Escape');
+  await press('/');
+  await frame.locator('#query').fill('delay feeds');
+  await press('Enter');
+  await expect(frame.locator('#feedback')).toBeVisible();
+  const popup = page.waitForEvent('popup');
+  await press('n');
+  const notes = await popup;
+  await expect(notes.locator('#next')).toContainText('Boarding time');
+  await notes.locator('#advance').click();
+  await expect(frame.locator('#build')).toHaveText('View 2/3');
+  await expect(notes.locator('[aria-current]')).toContainText('More riders');
+  await notes.locator('#start').click();
+  await expect(notes.locator('#time')).not.toHaveText('00:00');
+  await notes.locator('#reset').click();
+  await expect(notes.locator('#time')).toHaveText('00:00');
+  await notes.screenshot({ path: info.outputPath('presenter.png') });
+  await notes.keyboard.press('ArrowLeft');
+  await expect(frame.locator('#build')).toHaveText('View 1/3');
+  await notes.locator('#select').selectOption('4');
+  await expect(frame.locator('#dispatch')).toBeVisible();
+  await notes.close();
+  await page.bringToFront();
+  await press('f');
+  await expect(frame.locator('#snapshot')).toBeVisible();
+  await press('ArrowLeft');
+  await expect(frame.locator('#build')).toHaveText('View 3/3');
+  await press('Backspace');
+  await expect(frame.locator('#build')).toHaveText('View 2/3');
+  await press('s');
+  await press('Shift+ArrowLeft');
+  await expect(frame.locator('#build')).toHaveText('View 1/3');
+  await frame.locator('#track button').nth(1).click();
+  await expect(frame.locator('video')).toHaveJSProperty('loop', true);
+  await press('1');
+  await press('Enter');
+  await expect(frame.locator('#opening')).toBeVisible();
+  await frame.evaluate(() => { window.open = () => null; });
+  await press('n');
+  await expect(frame.locator('#local-notes')).toBeHidden();
+  await frame.locator('#show-here').click();
+  await expect(frame.locator('#local-notes')).toContainText(phrase);
+  await press('Escape');
+  await expect(frame.locator('#local-notes')).toBeEmpty();
+  expect(record).toEqual({ pageErrors: [], consoleErrors: [], failedRequests: [], networkRequests: [] });
+});

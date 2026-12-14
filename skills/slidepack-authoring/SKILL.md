@@ -1,6 +1,6 @@
 ---
 name: slidepack-authoring
-description: Create, customize, recover and test offline HTML presentations for Slide Pack (slidepack), including single-file decks, staged reveals, local media, live demos and separate speaker cues. Use for slidepack source directories or packed HTML talks.
+description: Create, customize, recover and test offline HTML presentations for Slide Pack (slidepack), including single-file decks, staged reveals, local media, live demos and speaker notes, presenter controls and private cue sheets. Use for slidepack source directories or packed HTML talks.
 ---
 
 # Author a Slide Pack talk
@@ -18,7 +18,8 @@ Use a new destination in the user's workspace. For the standard user install:
 SKILL="$HOME/.agents/skills/slidepack-authoring"
 mkdir my-talk &&
   cp -R "$SKILL/assets/templates/live-demo" my-talk/deck &&
-  cp "$SKILL/assets/presenter-cues.html" my-talk/cues.html
+  cp "$SKILL/assets/presenter-cues.html" my-talk/cues.html &&
+  cp "$SKILL/assets/build.py" my-talk/
 cd my-talk
 ```
 
@@ -26,7 +27,12 @@ For an existing talk edit its source in place. If given just a packed file,
 use `slidepack inspect --json existing.html` and `slidepack unpack existing.html -o deck`
 in a fresh workspace. Keep the payload opaque. Rebuild from source after edits.
 
-Pack **only deck/**. Even unreferenced files are archived. Keep private cues,
+Use the standard controls in the template for new talks. Keep the toolbar
+visible by default. Customize content and theme without replacing the navigation,
+search, shortcuts, progress markers, notes or playback behavior. Use a separate
+script for talk-specific interactions. For existing decks preserve custom behavior.
+
+Pack **only deck/** for distribution. Even unreferenced files are archived. Keep private cues,
 drafts, source recordings, tests and generated output outside it. Review comments,
 inline data and media metadata too. A hidden element is public.
 
@@ -36,10 +42,17 @@ inline data and media metadata too. A hidden element is public.
   demo labels and local media. Keep stable, unique fragment IDs on direct
   `main > section` children. Add or remove sections as the story needs. Match
   the IDs in `cues.html` and update timing, actions and fallback lines.
+  Set `data-duration` on body to the talk length in seconds. Give slides with
+  long headings a short `data-title` for search and the presenter window.
 - The bookends frame one question. Use a 16:9 clip with a poster and a text
   alternative. Match the scale, crop and units of comparison figures. For a
   manual build, leave the first point visible and add `data-step hidden` to
-  each subsequent point. Adjust row heights for longer builds.
+  each subsequent point. Add `data-label` to name the next reveal in notes.
+  Adjust row heights for longer builds. A click on the slide advances. Mark
+  interactive regions with `data-interactive` to keep clicks local.
+- Use one visible video or audio clip at a time. Clips start muted, loop by
+  default, pause on tab changes and wait for P with reduced motion. Add
+  `data-once` for a clip that should play just once. Keep audio optional.
 - Set colors and fonts in `theme.css`. Its units fit a 100 by 56.25 rem stage.
   Check line breaks and contrast over actual media. Keep the bottom controls clear.
 - `deck.js` handles navigation and playback. `demo.js` runs the example simulator.
@@ -55,20 +68,40 @@ inline data and media metadata too. A hidden element is public.
   Avoid runtime path construction, fetch, modules, workers, base tags, local
   iframes and links to sibling documents.
 
-## Build and rehearse
+## Prepare notes and both builds
+
+Write the speaker's context, evidence, cues, transitions and exact demo
+actions in `cues.html`. Use one article per slide with the two divs shown
+in the sample. Keep each article well-formed XML, escape ampersands and
+use simple formatting such as p, strong, em, code and kbd. Use
+`<p data-beat="1">` for the initial view, 2 for the first reveal and so on.
+Unnumbered notes apply to the whole slide. Check print layout.
+
+Run the copied builder from the talk directory with Python 3.9+ and slidepack
+on PATH. Set `SLIDEPACK_BIN` to override the executable. It validates the
+cue mapping, validates and packs both sources, checks both packages and
+replaces the two generated files below. It injects notes only in a temporary
+copy. Keep the private copy and cues on the presenter's machine.
 
 ```sh
-slidepack validate --json --strict deck &&
-  slidepack pack deck -o talk.html &&
-  slidepack validate --json --strict talk.html &&
-  slidepack inspect --files talk.html
+python3 build.py &&
+  slidepack inspect --files dist/audience.html
 ```
 
-Use a fresh output path for each build or replace a known disposable build.
-On failure, match findings by `code` against the installed help and fix the
-source. Check the file list against the audience assets.
+- Present from **dist/presenter.html**. Press N before sharing the audience
+  display. Move the presenter window to the private display and start its
+  timer. If popups are blocked, enable them. Only use the inline notes
+  fallback on a private screen. The presenter file contains readable notes.
+- Share **dist/audience.html**. N opens the timer and controls without notes.
+  Unpack into a fresh directory to verify that private phrases are absent.
+- For a plain deck without a builder, run `slidepack validate --strict deck`,
+  `slidepack pack deck -o dist/audience.html` and
+  `slidepack validate --strict dist/audience.html`. Check the packed file list.
+  Use a fresh output or replace only known generated files.
 
-Open the **packed** file by absolute `file://` URL with the network blocked.
+## Rehearse offline
+
+Open each **packed** file by absolute `file://` URL with the network blocked.
 In Playwright use an offline context in Chromium and Firefox, record failed
 requests, HTTP(S) attempts and page/console errors, and wait for
 `window.slidepack?.diagnostics.stage === 'ready'`. Inspect the child frame
@@ -76,13 +109,18 @@ requests, HTTP(S) attempts and page/console errors, and wait for
 
 - At 1280×720 and 1920×1080, check every slide and final reveal. Compare scroll
   and client dimensions and review screenshots for overlap, clipping and legibility.
-- Right, Space or PageDown reveal then advance. Left or PageUp return to the
-  previous slide. Home and End jump. S skips the remaining build or clip.
-  R restarts the current slide. Check the fragment, counter and visible content.
+- Right, Enter, Space or PageDown reveal then advance. Left or Backspace
+  undo one step, crossing to the previous slide's final view. Shift+Left or
+  PageUp return to the previous slide's first view. S skips, R replays the
+  clip or resets the build. Home and End jump to the first and last slides.
+- Check the progress bar, counter, help (?), search (/ or digits), H to hide
+  and restore controls, and Shift+F to present full screen on the current
+  display. Esc exits full screen or closes a panel. Test N, timer, next
+  reveal and synchronized navigation from both windows.
 - Verify decoded images and advancing media time. P toggles play, M toggles
   sound. Confirm playback stops on leaving. Emulate reduced motion and verify
   the clip waits for explicit play and reveals appear without animation.
 - Tab to the demo, open with Enter, interact, return and advance without clicking.
-  Try the fallback with popups blocked. Print-preview the separate cue sheet.
+  Test F and blocked popups. Print-preview the separate cue sheet.
   Fix failures, repack, and repeat. Report the editable source, packed artifact,
   private sheet and any untested paths separately.

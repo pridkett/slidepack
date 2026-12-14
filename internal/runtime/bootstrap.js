@@ -11,7 +11,7 @@
  * evaluates them.
  *
  * The only global this file defines is window.slidepack, a small read-only
- * diagnostics object.
+ * API with diagnostics and a fullscreen command.
  */
 (function () {
   "use strict";
@@ -818,6 +818,29 @@
     return new Uint8Array(buf);
   }
 
+  // The reader owns the top-level document. In a file: URL Chromium can
+  // deny fullscreen to the srcdoc frame even with allowfullscreen set.
+  async function toggleFullscreen() {
+    var root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    }
+    var request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!request) return Promise.reject(new Error("Fullscreen unavailable"));
+    return request.call(root);
+  }
+
+  function fullscreenShortcut(event) {
+    if (event.defaultPrevented || event.isComposing || event.repeat || !event.shiftKey ||
+        event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== "f") return;
+    var target = event.target;
+    if (target.isContentEditable || (target.closest && target.closest("input,textarea,select,[role=textbox]"))) return;
+    event.preventDefault();
+    toggleFullscreen().catch(function () {
+      warn("Fullscreen unavailable. Use the browser's fullscreen command.");
+    });
+  }
+
   function mount(html, title) {
     var frame = document.createElement("iframe");
     frame.id = FRAME_ID;
@@ -832,6 +855,8 @@
       var status = statusEl();
       if (status) status.hidden = true;
       try {
+        // Let the deck consume a shortcut first, including older templates.
+        frame.contentWindow.addEventListener("keydown", fullscreenShortcut);
         frame.contentWindow.focus();
       } catch (e) {
         /* Focusing is a nicety; never let it break rendering. */
@@ -839,8 +864,10 @@
       diagnostics.stage = "ready";
     });
 
-    document.body.appendChild(frame);
+    // Avoid a load event from about:blank marking the deck ready before
+    // its scripts have installed their own shortcut handlers.
     frame.srcdoc = html;
+    document.body.appendChild(frame);
   }
 
   async function boot() {
@@ -884,7 +911,8 @@
   Object.defineProperty(window, "slidepack", {
     value: Object.freeze({
       version: VERSION,
-      diagnostics: diagnostics
+      diagnostics: diagnostics,
+      toggleFullscreen: toggleFullscreen
     }),
     writable: false,
     configurable: false
