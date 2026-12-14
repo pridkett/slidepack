@@ -141,6 +141,8 @@ The directory is source. The HTML file is a build artifact. Keep the directory u
 				Command: "slidepack validate ./quarterly-review"},
 			{Summary: "See what is inside a packed file, without expanding it",
 				Command: "slidepack inspect quarterly-review.html"},
+			{Summary: "Preview a packed file on this computer",
+				Command: "slidepack serve quarterly-review.html"},
 			{Summary: "Get the source directory back",
 				Command: "slidepack unpack quarterly-review.html -o ./restored"},
 		},
@@ -155,6 +157,7 @@ The directory is source. The HTML file is a build artifact. Keep the directory u
 		unpackCommand(),
 		validateCommand(),
 		inspectCommand(),
+		serveCommand(),
 		versionCommand(),
 		helpCommand(),
 	}

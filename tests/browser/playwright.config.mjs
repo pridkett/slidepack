@@ -3,10 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Browser end-to-end configuration.
  *
- * Both target engines are exercised against the same packed file, opened
- * directly through a file:// URL. Nothing is ever served over HTTP: there is
- * no webServer entry here, and the specs assert that no http(s) request is
- * made at all.
+ * Both engines open the packed file directly via file:// with the network
+ * blocked. Only serve.spec.mjs also starts a temporary loopback HTTP server.
  */
 export default defineConfig({
   testDir: '.',
@@ -20,7 +18,6 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   use: {
-    // Never load anything over the network, even accidentally.
     offline: false, // set per-test where the assertion is about offline rendering
     trace: 'retain-on-failure',
   },

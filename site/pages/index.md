@@ -71,6 +71,23 @@ slidepack unpack quarterly-review.html -o ./restored
 The tool explains itself: `slidepack help`, `slidepack help pack`, or
 `--help` on any command.
 
+## Present on a second computer
+
+`slidepack serve talk.html` validates one packed file and previews it at
+`http://127.0.0.1:8787/` on this computer. Press Ctrl+C to stop.
+The file still opens offline.
+
+On a trusted LAN, replace the example IP with the host's LAN address.
+
+```bash
+slidepack serve talk.html --listen 192.168.1.42 --port 9000
+```
+
+Open the printed URL on the other computer. Only the deck at `/` is served.
+Anyone who can connect can download the whole package over plain HTTP.
+For HTTPS, leave slidepack on loopback and use a
+[reverse proxy](https://github.com/pridkett/slidepack#https-with-a-reverse-proxy).
+
 ## What is in the file
 
 ```
@@ -140,8 +157,8 @@ so you find out while writing rather than after distributing. The
 ## Trust
 
 > A slidepack presentation is HTML and JavaScript. Opening one executes the
-> JavaScript it contains with the privileges a browser grants any local
-> document. Only open presentations from sources you trust.
+> JavaScript it contains with the privileges a browser grants that file
+> or web origin. Only open presentations from sources you trust.
 
 That is the same decision as opening any `.html` file someone sends you.
 slidepack neither adds risk nor removes it.
