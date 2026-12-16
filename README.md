@@ -29,6 +29,7 @@ the `.html` as generated output, and both problems go away.
 
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Presenting a talk](#presenting-a-talk)
 - [How it works](#how-it-works)
 - [Commands](#commands)
   - [Present on another laptop](#present-on-another-laptop)
@@ -100,6 +101,21 @@ Unix permission bit.
 
 ---
 
+## Presenting a talk
+
+**Shift+F** toggles full screen on the current display in newly packed
+presentations. A deck can handle the shortcut itself with `preventDefault()`.
+
+Start a talk with the [standard authoring template](skills/slidepack-authoring/SKILL.md)
+for a clickable progress bar, reversible reveals, media controls and a
+presenter window. Press **?** for shortcuts, **/** to search, **H** to hide
+the toolbar and **N** for the timer and notes. Use **Left** to undo one reveal
+and **Shift+Left** to return to the start of the previous slide.
+
+The template's `python3 build.py` builds a private `dist/presenter.html`
+from the deck and printable cues. Share only `dist/audience.html`, which
+omits the cues. Both open offline. Existing custom decks keep their own UI.
+
 ## How it works
 
 ```
@@ -129,7 +145,7 @@ Opening the file, the runtime:
 
 Nothing is written to disk. No request leaves the machine. There is no
 `eval()` and no `new Function()`, and the only global defined is
-`window.slidepack`, a frozen diagnostics object.
+`window.slidepack`, a frozen object with diagnostics and a fullscreen command.
 
 There is **one** archive payload, not one base64 blob per asset — which is why
 a deck full of images compresses like a directory rather than inflating by a

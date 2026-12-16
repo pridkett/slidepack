@@ -13,14 +13,14 @@
     code, strong { display: block; }
     p { margin: .2em 0 0; }
     footer { border-top: 0; }
-    @media print { body { margin: 0; padding: 0; font-size: 11pt; } }
+    @media print { body { margin: 0; padding: 0; font-size: 10pt; } }
   </style>
 </head>
 <body>
   <header>
     <small>PRIVATE PRESENTER CUES &nbsp; / &nbsp; 4 MINUTES</small>
     <h1>Why buses bunch</h1>
-    <p>Before the talk, test the simulator and sound. The clip starts muted.</p>
+    <p>Before the talk, test the simulator and sound. Open N on your private display. Start the timer when you begin.</p>
   </header>
   <article>
     <div>0:00 <code>#opening</code></div>
@@ -30,7 +30,7 @@
   <article>
     <div>0:25 <code>#street</code></div>
     <div><strong>Point to the stop sign. Let the eight seconds play.</strong>
-      <p>Use P if motion is reduced. Press M then R to replay with a chime at each passing bus. Ask which gap felt longer.</p></div>
+      <p>The clip loops. P pauses or starts it with reduced motion. Press M then R to replay with a chime at each passing bus. Ask which gap felt longer.</p></div>
   </article>
   <article>
     <div>0:50 <code>#spacing</code></div>
@@ -40,7 +40,9 @@
   <article>
     <div>1:30 <code>#feedback</code></div>
     <div><strong>Pause for a prediction before each reveal.</strong>
-      <p>Right once for extra boarding time. Right again for the lighter load on the following bus. Ask why the gap keeps shrinking.</p></div>
+      <p data-beat="1">Ask how many people have gathered at the next stop.</p>
+      <p data-beat="2">More riders take longer to board. What about the bus behind?</p>
+      <p data-beat="3">Fewer people remain. The following bus catches up.</p></div>
   </article>
   <article>
     <div>2:15 <code>#dispatch</code></div>
@@ -53,8 +55,8 @@
       <p>Holding the following bus can restore space behind the late one. Ask someone on board and someone still waiting to weigh the tradeoff.</p></div>
   </article>
   <footer>
-    <b>→ / Space</b> reveal or advance &nbsp; <b>←</b> previous &nbsp; <b>S</b> skip &nbsp; <b>R</b> replay<br>
-    <b>P</b> play or pause &nbsp; <b>M</b> mute or unmute &nbsp; <b>Home / End</b> first or last
+    <b>→ / ←</b> step &nbsp; <b>Shift+←</b> previous slide &nbsp; <b>S</b> skip &nbsp; <b>R</b> replay &nbsp; <b>F</b> fallback<br>
+    <b>Shift+F</b> full screen &nbsp; <b>N</b> notes &nbsp; <b>/</b> search &nbsp; <b>?</b> keys &nbsp; <b>H</b> toolbar
   </footer>
 </body>
 </html>

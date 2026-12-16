@@ -21,6 +21,16 @@ For the packed file format, see [format-v1.md](format-v1.md).
 A presentation is an ordinary directory containing an HTML entry document.
 That is the whole requirement. Everything else is convention.
 
+The standard `slidepack-authoring` template keeps its toolbar and navigation
+inside the source directory. Keep its printable cues and Python builder
+outside the directory. The audience build packs only the source directory.
+The presenter build adds the cue text to a temporary copy before packing.
+Anyone with the presenter HTML can read those cues.
+
+In a custom deck, call `event.preventDefault()` in the deck's keydown
+handler if Shift+F already has a meaning. Otherwise the reader uses it to
+toggle fullscreen on the current display.
+
 ```
 quarterly-review/
 ├── index.html

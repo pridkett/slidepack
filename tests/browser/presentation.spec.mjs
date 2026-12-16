@@ -33,6 +33,33 @@ test.describe('packed presentation renders from file://', () => {
     expect(box.height).toBeCloseTo(viewport.height, 0);
   });
 
+  test('Shift+F respects editable fields and custom deck shortcuts', async ({ page }) => {
+    const full = () => page.evaluate(() => !!document.fullscreenElement);
+    await frame.evaluate(() => {
+      const input = document.createElement('input');
+      document.body.append(input);
+      input.focus();
+    });
+    await page.keyboard.press('Shift+f');
+    expect(await full()).toBe(false);
+    await frame.evaluate(() => {
+      document.activeElement.blur();
+      document.addEventListener('keydown', function intercept(e) {
+        if (e.key.toLowerCase() !== 'f') return;
+        e.preventDefault();
+        document.removeEventListener('keydown', intercept);
+        document.body.dataset.intercepted = 'yes';
+      });
+    });
+    await page.keyboard.press('Shift+f');
+    await expect(frame.locator('body')).toHaveAttribute('data-intercepted', 'yes');
+    expect(await full()).toBe(false);
+    await page.keyboard.press('Shift+f');
+    await expect.poll(full).toBe(true);
+    await page.keyboard.press('Shift+f');
+    await expect.poll(full).toBe(false);
+  });
+
   test('AC-005 nothing is fetched over http or https', async () => {
     expect(record.networkRequests).toEqual([]);
     expect(record.failedRequests).toEqual([]);

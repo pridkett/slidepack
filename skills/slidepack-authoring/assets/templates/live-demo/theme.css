@@ -139,7 +139,7 @@ strong { display: block; }
 
 /* Live demo */
 .demo { justify-content: flex-start; padding-top: 8rem; }
-.actions, .controls, nav { display: flex; align-items: center; gap: 1rem; }
+.actions { display: flex; align-items: center; gap: 1rem; }
 .actions button, article button {
   font-size: 1.7rem;
   border: .14rem solid currentColor;
@@ -154,9 +154,6 @@ article label { display: flex; align-items: center; gap: 1rem; width: 100%; }
 article output { width: 7rem; }
 input { flex: 1; accent-color: var(--accent); }
 
-/* Persistent controls */
-nav { position: absolute; inset: auto 6rem 1.6rem; justify-content: space-between; }
-body:has(.closing:not([hidden]), .cinema:not([hidden])) nav { color: var(--paper); }
 button {
   background: transparent;
   color: inherit;
@@ -166,14 +163,7 @@ button {
   border: 0;
   border-radius: .35rem;
 }
-kbd { font-size: 1.1rem; padding: .2rem .35rem; border: 1px solid; border-radius: .25rem; }
-button[data-key^="Arrow"] { font-size: 2.3rem; line-height: 1; }
 button:hover:enabled { text-decoration: underline; }
 button:disabled { opacity: .35; cursor: default; }
 :focus-visible { outline: .25rem solid currentColor; outline-offset: .2rem; }
 .actions button:focus-visible, article button:focus-visible { outline-color: var(--accent); }
-body:has(.cinema:not([hidden])) nav {
-  background: var(--ink);
-  inset: auto 0 0;
-  padding: .6rem 6rem 1rem;
-}
