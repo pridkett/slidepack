@@ -9,10 +9,16 @@ Run `slidepack help --json` first. Check the installed commands, format version,
 options and diagnostic remedies. The examples below use format v1. If only a
 repository binary is available, use its path consistently.
 
+This skill ships inside the slidepack binary. If you are reading the output of
+`slidepack skill`, write out the templates, widgets and builder it refers to
+with `slidepack skill -o <new-directory>`. That copy also has the full rules
+in `references/source-format.md` and `references/format-v1.md`. In a repository
+checkout they are in `docs/`.
+
 ## Start with editable files
 
 For a new talk, resolve `SKILL` to the directory containing this SKILL.md.
-Use a new destination in the user's workspace. For the standard user install:
+Use an absolute path, and a new destination in the user's workspace. For example:
 
 ```sh
 SKILL="$HOME/.agents/skills/slidepack-authoring"

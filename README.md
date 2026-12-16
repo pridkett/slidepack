@@ -334,6 +334,29 @@ The [reverse proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_pr
 handles TLS. Restrict access at the proxy or firewall if needed. Press
 Ctrl+C in both terminals when done.
 
+### `slidepack skill`
+
+Prints the [authoring skill](skills/slidepack-authoring/SKILL.md): everything
+an agent needs to know to create, edit, build and test a talk. The skill, its
+starter deck, widgets, cue sheet and build script, and the format docs are all
+compiled into the binary, so they always match the version you have installed.
+
+| Option | Meaning |
+|---|---|
+| `-o`, `--output` | Write the complete skill into this directory. |
+| `--list` | Print only the bundled file paths, one per line. |
+| `--force` | Write into a destination that already contains files. |
+| `--quiet` | Print nothing after writing. |
+
+```bash
+slidepack skill                                            # read it
+slidepack skill -o ~/.claude/skills/slidepack-authoring    # Claude Code
+slidepack skill -o ~/.agents/skills/slidepack-authoring    # ~/.agents/skills
+```
+
+After upgrading slidepack, repeat the install with `--force` to update the
+copy. That overwrites any edits you made to the bundled files.
+
 ### `slidepack version`
 
 Also `slidepack --version` and `slidepack -v`. Add `--json` to read it from a
@@ -523,6 +546,18 @@ This tool exists to make generated presentations tractable to edit.
 5. Treat the resulting HTML as immutable generated output.
 ```
 
+### Start with the skill
+
+```bash
+slidepack skill
+```
+
+prints complete authoring instructions, and `slidepack skill -o <directory>`
+writes them out with the starter deck and tools they use. The binary is all an
+agent needs to get started. See [`slidepack skill`](#slidepack-skill) to
+install it permanently. The template's optional `build.py`, which makes
+separate presenter and audience files, needs Python 3.9 or later.
+
 ### Learn the interface, do not scrape it
 
 ```bash
@@ -539,7 +574,7 @@ severity, what it means, and a remedy saying what to change.
   "$schema": "https://slidepack.dev/schema/cli-interface/v1",
   "name": "slidepack",
   "formatVersion": 1,
-  "commands": [ /* pack, unpack, validate, inspect, serve, version, help */ ],
+  "commands": [ /* pack, unpack, validate, inspect, serve, skill, version, help */ ],
   "exitCodes": [ { "code": 3, "name": "invalid", "summary": "…" } ],
   "diagnostics": [
     {

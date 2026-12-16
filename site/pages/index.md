@@ -77,7 +77,8 @@ slidepack unpack quarterly-review.html -o ./restored
 ```
 
 The tool explains itself: `slidepack help`, `slidepack help pack`, or
-`--help` on any command.
+`--help` on any command. Agents can start with `slidepack skill`, which prints
+complete authoring instructions.
 
 ## Present on a second computer
 

@@ -128,7 +128,9 @@ func buildApp() *cli.App {
 		Tagline:       "Edit a directory. Pack it when you want one file to distribute.",
 		Description: `A presentation is an ordinary directory of HTML, CSS, JavaScript, images and fonts. slidepack compiles that directory into a single .html file that opens straight from the filesystem — no server, no browser extension, no companion folder, no network — and expands it back into the original directory whenever you want.
 
-The directory is source. The HTML file is a build artifact. Keep the directory under version control and treat the .html as generated output.`,
+The directory is source. The HTML file is a build artifact. Keep the directory under version control and treat the .html as generated output.
+
+If you are an agent, run slidepack skill first. It prints complete authoring instructions, and can write out the starter deck and tools they use.`,
 		Usage: []string{
 			"<command> [options]",
 		},
@@ -145,8 +147,11 @@ The directory is source. The HTML file is a build artifact. Keep the directory u
 				Command: "slidepack serve quarterly-review.html"},
 			{Summary: "Get the source directory back",
 				Command: "slidepack unpack quarterly-review.html -o ./restored"},
+			{Summary: "Read how to author a presentation, written for agents",
+				Command: "slidepack skill"},
 		},
 		Resources: []cli.Resource{
+			{Name: "slidepack skill", Summary: "authoring instructions for agents; add -o to write the templates and the docs below"},
 			{Name: "docs/source-format.md", Summary: "what a presentation directory may contain"},
 			{Name: "docs/format-v1.md", Summary: "the packed file format, in full"},
 		},
@@ -158,6 +163,7 @@ The directory is source. The HTML file is a build artifact. Keep the directory u
 		validateCommand(),
 		inspectCommand(),
 		serveCommand(),
+		skillCommand(),
 		versionCommand(),
 		helpCommand(),
 	}
