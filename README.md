@@ -46,9 +46,24 @@ the `.html` as generated output, and both problems go away.
 
 ## Install
 
+On macOS or Linux, with [Homebrew](https://brew.sh):
+
 ```bash
 brew install pridkett/tap/slidepack
 ```
+
+That pulls the formula from the [`pridkett/homebrew-tap`](https://github.com/pridkett/homebrew-tap)
+tap; `brew tap pridkett/tap` first is optional, the qualified name taps it for
+you. Later releases arrive the usual way:
+
+```bash
+brew upgrade slidepack
+```
+
+The formula is published by the release workflow only after the release itself
+is out, and only for final versions — an `-rc`, `-beta` or `-alpha` tag is
+skipped deliberately, so `brew install` always gives you the last release that
+passed the full gate.
 
 Or grab a binary for your platform from the
 [releases page](https://github.com/pridkett/slidepack/releases), or install
@@ -612,6 +627,11 @@ machine-readable interface still carries the fields agents parse, the
 documentation site build, and the Playwright suite in Chromium **and** Firefox.
 The browser tests are not optional: a packed file is only correct if two real
 engines agree that it renders.
+
+Releases are cut from a tag. Once the release is published, the workflow renders
+the Homebrew formula from the shipped archives with `scripts/render-formula.sh`
+and commits it to the tap, so the formula's checksums are the checksums of the
+assets people actually download.
 
 ```
 cmd/slidepack/        CLI

@@ -34,9 +34,17 @@ Unix permission bit. Nothing is one-way.
 
 ## Install
 
+On macOS or Linux, with [Homebrew](https://brew.sh):
+
 ```bash
 brew install pridkett/tap/slidepack
 ```
+
+The formula lives in the
+[`pridkett/homebrew-tap`](https://github.com/pridkett/homebrew-tap) tap and is
+updated by the release workflow, for final releases only — so `brew upgrade
+slidepack` tracks the last version that passed the full gate, never a release
+candidate.
 
 Or with Go:
 
