@@ -68,6 +68,48 @@ inline data and media metadata too. A hidden element is public.
   Avoid runtime path construction, fetch, modules, workers, base tags, local
   iframes and links to sibling documents.
 
+## Optional image and video effects
+
+For a slight angle, slow rotation or a faded reflection, copy both
+`assets/widgets/media-effects.*` files into the talk. Link the CSS after the
+theme. Load the JS as a deferred classic script before deck.js. Keep the
+original template unchanged. Mark a positioned wrapper around the actual
+media and put captions outside the wrapper. For example,
+
+```html
+<div data-media-fx="tilt rotate reflect" style="position:relative;width:55rem">
+  <img src="media/example.png" style="display:block;width:100%" alt="Describe the image">
+</div>
+```
+
+Choose any subset of the three tokens. Use `data-no-reflect` on the wrapper
+to lock out reflections above a caption. The widget uses the first visible
+direct image or video in a marked frame on the current slide. Several builds
+can share one frame if the other media are hidden. Leave space below the
+frame for the reflection. Match the frame to the media aspect ratio.
+
+In the copy of deck.js, initialize once just before the final `fromHash()`
+call, after the default dialog handlers have been installed.
+
+```js
+const effects = createMediaEffects({button: button('effects'), enabled: true});
+```
+
+Call `effects.sync(current())` inside `update()` after setting media visibility.
+Add `case 'v': effects.toggle(); return true;` and
+`case 'effects': effects.open(); return true;` in `act`. Map Shift+V to
+`effects` beside the existing Shift+F mapping. An optional toolbar
+`<button data-key="effects" aria-haspopup="dialog" hidden>Effects</button>`
+opens the panel. Include both shortcuts in help.
+
+V toggles all effects. Shift+V edits the current slide for this session.
+Reset slide restores the authored tokens. To change the stored defaults,
+edit the HTML and CSS. Override `--fx-yaw`, `--fx-roll`, `--fx-pitch` and
+`--fx-swing` in degrees, `--fx-period` in seconds per half cycle, `--fx-size`
+as a scale, `--fx-depth` as a percentage and `--fx-opacity` as a fraction.
+Reduced motion keeps the media flat. Verify both ends of the rotation,
+video continuity, caption clearance and toolbar width offline.
+
 ## Optional 3D turntable
 
 For a package, model or other CSS 3D object, copy `assets/widgets/turntable.js`

@@ -1,0 +1,47 @@
+/* Apply to a positioned frame around the media, keeping text outside. */
+:where([data-media-fx]) {
+  --fx-yaw:-7deg;
+  --fx-roll:-1deg;
+  --fx-pitch:1deg;
+  --fx-swing:5deg;
+  --fx-period:15s;
+  --fx-size:.955;
+  --fx-depth:6%;
+  --fx-opacity:.22;
+  --fx-perspective:165rem;
+}
+[data-media-fx][data-fx-active] {
+  --fy:0deg; --fr:0deg; --fp:0deg;
+  transform:perspective(var(--fx-perspective)) scale(var(--fx-size)) rotateY(var(--fy)) rotateX(var(--fp)) rotateZ(var(--fr));
+}
+[data-media-fx][data-fx-active~="tilt"] {
+  --fy:var(--fx-yaw); --fr:var(--fx-roll); --fp:var(--fx-pitch);
+}
+[data-fx-active~="rotate"] {
+  animation:sp-media-rock var(--fx-period) ease-in-out infinite alternate;
+}
+[data-fx-active][data-fx-paused] { animation-play-state:paused }
+@keyframes sp-media-rock {
+  from {transform:perspective(var(--fx-perspective)) scale(var(--fx-size)) rotateY(calc(var(--fy) - var(--fx-swing))) rotateX(var(--fp)) rotateZ(var(--fr))}
+  to   {transform:perspective(var(--fx-perspective)) scale(var(--fx-size)) rotateY(calc(var(--fy) + var(--fx-swing))) rotateX(var(--fp)) rotateZ(var(--fr))}
+}
+[data-media-fx] > canvas.sp-reflection {
+  display:block; position:absolute; top:calc(100% + .22rem); left:0; width:100%; height:var(--fx-depth);
+  pointer-events:none; background:none; object-fit:fill; image-rendering:auto;
+  opacity:var(--fx-opacity); mask-image:linear-gradient(to bottom,black,transparent);
+}
+dialog.sp-effects {
+  position:fixed; inset:auto 2.5rem 6rem auto; margin:0; width:23rem;
+  background:#101c2b; color:#f4f1e9; border:1px solid #52657b; border-radius:.7rem;
+  padding:1.45rem; font:1.45rem/1.4 system-ui,sans-serif; box-shadow:0 1rem 3rem #0006
+}
+dialog.sp-effects::backdrop {background:transparent}
+dialog.sp-effects[data-left] {left:2.5rem;right:auto}
+.sp-effects label,.sp-effects footer {display:flex;align-items:center;gap:.8rem;padding:.38rem 0}
+.sp-effects input {width:1.45rem;height:1.45rem;margin:0;accent-color:#71e0d3}
+.sp-effects fieldset {border:0;border-top:1px solid #52657b;padding:.65rem 0 0;margin:1rem 0}
+.sp-effects legend {font-size:1.08rem;color:#acc2d9;padding-right:.7rem}
+.sp-effects label:has(:disabled){opacity:.52}
+.sp-effects footer {justify-content:space-between;padding:0}
+.sp-effects button {cursor:pointer;color:inherit;font:inherit;font-size:1.24rem;border:1px solid #52657b;border-radius:.32rem;background:#1c2b3d;padding:.35rem .7rem}
+.sp-effects button:last-child {background:#71e0d3;color:#081524}
