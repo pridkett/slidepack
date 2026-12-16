@@ -6,7 +6,7 @@
   --fx-swing:5deg;
   --fx-period:15s;
   --fx-size:.955;
-  --fx-depth:6%;
+  --fx-depth:var(--fx-room,6%);
   --fx-opacity:.22;
   --fx-perspective:165rem;
 }
@@ -24,6 +24,10 @@
 @keyframes sp-media-rock {
   from {transform:perspective(var(--fx-perspective)) scale(var(--fx-size)) rotateY(calc(var(--fy) - var(--fx-swing))) rotateX(var(--fp)) rotateZ(var(--fr))}
   to   {transform:perspective(var(--fx-perspective)) scale(var(--fx-size)) rotateY(calc(var(--fy) + var(--fx-swing))) rotateX(var(--fp)) rotateZ(var(--fr))}
+}
+[data-media-fx][data-fx-fit] {
+  scale:var(--sp-fit);
+  translate:0 var(--sp-lift);
 }
 [data-media-fx] > canvas.sp-reflection {
   display:block; position:absolute; top:calc(100% + .22rem); left:0; width:100%; height:var(--fx-depth);

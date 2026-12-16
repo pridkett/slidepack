@@ -40,6 +40,8 @@ test('live media effects respect playback, navigation and reduced motion', async
   await expect(active).toHaveAttribute('data-fx-active', 'tilt');
   await key('Shift+v');
   await expect(deck.locator('.sp-effects [name=reflect]')).toBeDisabled();
+  await expect(deck.locator('.sp-effects [name=depth]')).toBeDisabled();
+  await expect(deck.locator('.sp-effects [name=opacity]')).toBeDisabled();
   await key('Escape');
   await key('ArrowRight');
   const video = deck.locator('video');
@@ -51,6 +53,12 @@ test('live media effects respect playback, navigation and reduced motion', async
   await slider('swing').press('ArrowRight');
   await slider('pitch').press('ArrowLeft');
   await slider('speed').press('ArrowRight');
+  await slider('depth').press('End');
+  await slider('opacity').press('ArrowRight');
+  await expect(slider('depth')).toHaveValue('30');
+  await expect(slider('opacity')).toHaveValue('23');
+  await expect(mirror).toHaveCSS('opacity','0.23');
+  await expect(active).toHaveAttribute('data-fx-fit','');
   await expect(slider('swing')).toHaveValue('5.5');
   await expect(slider('pitch')).toHaveValue('0.5');
   await expect(slider('speed')).toHaveValue('1.05');
@@ -62,6 +70,8 @@ test('live media effects respect playback, navigation and reduced motion', async
   expect(text).toContain('--fx-swing: 5.5deg');
   expect(text).toContain('--fx-period: 14.2857s');
   expect(text).toContain('--fx-pitch: 0.5deg');
+  expect(text).toContain('--fx-depth: 30%');
+  expect(text).toContain('--fx-opacity: 0.23');
   await deck.locator('.sp-fx-report [name=all]').check();
   await expect(report).toHaveValue(/#opening/);
   await key('Escape');
@@ -86,6 +96,9 @@ test('live media effects respect playback, navigation and reduced motion', async
   await expect(slider('speed')).toHaveValue('1');
   await expect(slider('swing')).toHaveValue('5');
   await expect(slider('pitch')).toHaveValue('1');
+  await expect(slider('depth')).toHaveValue('6');
+  await expect(slider('opacity')).toHaveValue('22');
+  await expect(active).not.toHaveAttribute('data-fx-fit','');
   await key('Escape');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(active).toHaveCount(0);

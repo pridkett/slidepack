@@ -110,8 +110,9 @@ opens the panel. Include all three shortcuts in help.
 
 V toggles all effects. Shift+V edits the current slide for this session.
 Enable rotation to adjust swing and speed. Tilt has separate yaw, pitch
-and roll sliders. 1× is the authored rate. Reset slide restores the original
-angles, rate and toggles. Shift+X or Export shows the current settings in
+and roll sliders. 1× is the authored rate. Reflection has Size (1–30% of
+the frame height) and Strength (0–100% peak opacity). Reset slide restores
+the original angles, rate, reflection and toggles. Shift+X or Export shows the current settings in
 plain text. By default the report lists edited slides, or all eligible
 slides before any edits. Copy it or save the .txt before reloading.
 
@@ -122,6 +123,10 @@ and repack the talk. Verify the saved defaults after a fresh load.
 Override `--fx-yaw`, `--fx-roll`, `--fx-pitch` and
 `--fx-swing` in degrees, `--fx-period` in seconds per half cycle, `--fx-size`
 as a scale, `--fx-depth` as a percentage and `--fx-opacity` as a fraction.
+Reserve a percentage of frame height below the image with `--fx-room`.
+The reflection defaults to that depth or 6% when unspecified. When a
+larger reflection is selected the widget scales the image and reflection
+together to fit. Keep the room allowance when applying exported depths.
 Reduced motion keeps the media flat. Verify both ends of the rotation,
 video continuity, caption clearance and toolbar width offline.
 

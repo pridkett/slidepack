@@ -8,7 +8,9 @@ function createMediaEffects({button, enabled = true} = {}) {
     ['speed','Speed',.25,3,.05,'rotate'],
     ['yaw','Left / right',-30,30,.5,'tilt'],
     ['pitch','Up / down',-20,20,.5,'tilt'],
-    ['roll','Roll',-12,12,.05,'tilt']
+    ['roll','Roll',-12,12,.05,'tilt'],
+    ['depth','Size',1,30,.1,'reflect'],
+    ['opacity','Strength',0,100,1,'reflect']
   ];
   const group = type => sliders.filter(s => s[5] === type).map(([name,title,min,max,step]) =>
     `<label class="sp-slider"><span>${title}</span>
@@ -26,6 +28,7 @@ function createMediaEffects({button, enabled = true} = {}) {
       <label><input type="checkbox" name="tilt"> Tilt</label>
       ${group('tilt')}
       <label><input type="checkbox" name="reflect"> Reflection</label>
+      ${group('reflect')}
     </fieldset>
     <footer><button type="button" data-reset>Reset slide</button>
       <button type="button" data-export title="Export settings (Shift+X)">Export</button>
@@ -45,7 +48,7 @@ function createMediaEffects({button, enabled = true} = {}) {
   const input = name => panel.querySelector('[name="'+name+'"]');
   const text = report.querySelector('textarea'), status = report.querySelector('[role=status]');
   const all = report.querySelector('input');
-  let slide, frame, media, mirror, callback, stop;
+  let slide, frame, media, mirror, callback, stop, redraw;
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
   const prop = key => key === 'speed' ? '--fx-period' : '--fx-'+key;
   const round = n => Number(n.toFixed(4));
@@ -61,9 +64,14 @@ function createMediaEffects({button, enabled = true} = {}) {
         values[key] = key === 'speed' ? 1 : read(key);
         inline[key] = el.style.getPropertyValue(prop(key));
       }
+      values.opacity = round(values.opacity * 100);
       originals.set(el,{...values,inline});
     }
-    return originals.get(el);
+    // A frame can have a different aspect ratio and reflection allowance on
+    // each reveal. Only the canvas receives the live depth override.
+    const base = originals.get(el);
+    base.depth = parseFloat(getComputedStyle(el).getPropertyValue('--fx-depth'));
+    return base;
   }
 
   function valuesFor(section,el) {
@@ -75,6 +83,8 @@ function createMediaEffects({button, enabled = true} = {}) {
   }
 
   function cssValue(values,key) {
+    if (key === 'depth') return values.depth+'%';
+    if (key === 'opacity') return String(round(values.opacity / 100));
     return key === 'speed' ? values.period+'s' : values[key]+'deg';
   }
 
@@ -83,11 +93,12 @@ function createMediaEffects({button, enabled = true} = {}) {
     for (const [name,,,,,group] of sliders) {
       const control = input(name);
       const value = values[name];
-      const display = name === 'speed' ? value.toFixed(2)+'×' : (name==='swing'?'±':'')+value+'°';
+      const display = group === 'reflect' ? value+'%' : name === 'speed' ? value.toFixed(2)+'×' : (name==='swing'?'±':'')+value+'°';
       control.value = value;
       control.disabled = !values.flags.includes(group);
       control.setAttribute('aria-valuetext',display);
       panel.querySelector('[data-value="'+name+'"]').textContent = display;
+      if (group === 'reflect') continue;
       const next = value === base[name] ? base.inline[name] : cssValue(values,name);
       if (frame.style.getPropertyValue(prop(name)) === next) continue;
       // Preserve the current point in the sweep when changing its speed.
@@ -136,7 +147,7 @@ function createMediaEffects({button, enabled = true} = {}) {
       const rows = frames.map(el => {
         const values = valuesFor(section,el);
         const css = sliders.map(([k]) => prop(k)+': '+cssValue(values,k)+';');
-        return 'data-media-fx="'+values.flags.join(' ')+'"\n'+css.slice(0,2).join(' ')+'\n'+css.slice(2).join(' ');
+        return 'data-media-fx="'+values.flags.join(' ')+'"\n'+css.slice(0,2).join(' ')+'\n'+css.slice(2,5).join(' ')+'\n'+css.slice(5).join(' ');
       });
       if (new Set(rows).size === 1) lines.push(rows[0]);
       else rows.forEach((row,index) => lines.push('Frame '+(index+1)+'\n'+row));
@@ -201,6 +212,7 @@ function createMediaEffects({button, enabled = true} = {}) {
       ctx.clearRect(0,0,w,depth);
       ctx.drawImage(source,0,h-depth,w,depth,0,0,w,depth);
     }
+    redraw = draw;
     const events = video ? ['loadeddata','seeked','pause'] : ['load'];
     function next() {
       if (mirror !== canvas) return;
@@ -218,9 +230,29 @@ function createMediaEffects({button, enabled = true} = {}) {
       callback = null;
       events.forEach(name => source.removeEventListener(name,draw));
       canvas.remove();
+      redraw = null;
+      frame.style.removeProperty('--sp-fit');
+      frame.style.removeProperty('--sp-lift');
+      frame.removeAttribute('data-fx-fit');
       mirror = null;
       stop = null;
     };
+  }
+
+  function sizeReflection(values) {
+    const depth = cssValue(values,'depth');
+    mirror.style.setProperty('--fx-opacity',cssValue(values,'opacity'));
+    // Keep the top edge in place and reserve enough space for the entire fade.
+    const room = parseFloat(getComputedStyle(frame).getPropertyValue('--fx-room')) || original(frame).depth;
+    const fit = Math.min(1,(100+room)/(100+values.depth));
+    frame.toggleAttribute('data-fx-fit',fit < 1);
+    frame.style.setProperty('--sp-fit',String(fit));
+    frame.style.setProperty('--sp-lift',((fit-1)*50)+'%');
+    if (mirror.style.getPropertyValue('--fx-depth') !== depth) {
+      mirror.style.setProperty('--fx-depth',depth);
+      // Still images and paused videos won't deliver a fresh video frame.
+      redraw();
+    }
   }
 
   function apply() {
@@ -237,7 +269,10 @@ function createMediaEffects({button, enabled = true} = {}) {
     else frame.removeAttribute('data-fx-active');
     frame.toggleAttribute('data-fx-paused', document.hidden || !!media.paused);
     if (!on || !active.includes('reflect') || document.hidden) stop?.();
-    else if (!mirror) reflect();
+    else {
+      if (!mirror) reflect();
+      sizeReflection(values);
+    }
     input('enabled').checked = enabled;
     input('enabled').disabled = reduce.matches;
     panel.querySelector('legend').textContent = reduce.matches ? 'Reduced motion is on' : 'This slide';
