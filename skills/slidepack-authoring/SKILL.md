@@ -96,15 +96,30 @@ const effects = createMediaEffects({button: button('effects'), enabled: true});
 ```
 
 Call `effects.sync(current())` inside `update()` after setting media visibility.
-Add `case 'v': effects.toggle(); return true;` and
-`case 'effects': effects.open(); return true;` in `act`. Map Shift+V to
-`effects` beside the existing Shift+F mapping. An optional toolbar
+In `act`, include these cases.
+
+```js
+case 'v': effects.toggle(); return true;
+case 'effects': effects.open(); return true;
+case 'export-effects': effects.exportSettings(); return true;
+```
+
+Map Shift+V to `effects` and Shift+X to `export-effects` beside Shift+F. An optional toolbar
 `<button data-key="effects" aria-haspopup="dialog" hidden>Effects</button>`
-opens the panel. Include both shortcuts in help.
+opens the panel. Include all three shortcuts in help.
 
 V toggles all effects. Shift+V edits the current slide for this session.
-Reset slide restores the authored tokens. To change the stored defaults,
-edit the HTML and CSS. Override `--fx-yaw`, `--fx-roll`, `--fx-pitch` and
+Enable rotation to adjust swing and speed. Tilt has separate yaw, pitch
+and roll sliders. 1× is the authored rate. Reset slide restores the original
+angles, rate and toggles. Shift+X or Export shows the current settings in
+plain text. By default the report lists edited slides, or all eligible
+slides before any edits. Copy it or save the .txt before reloading.
+
+When asked to apply an exported report, match slides by section ID. Change
+`data-media-fx` on their marked wrappers and the listed CSS variables in
+the talk theme. Respect `data-no-reflect`, keep unrelated slides intact
+and repack the talk. Verify the saved defaults after a fresh load.
+Override `--fx-yaw`, `--fx-roll`, `--fx-pitch` and
 `--fx-swing` in degrees, `--fx-period` in seconds per half cycle, `--fx-size`
 as a scale, `--fx-depth` as a percentage and `--fx-opacity` as a fraction.
 Reduced motion keeps the media flat. Verify both ends of the rotation,
