@@ -68,6 +68,44 @@ inline data and media metadata too. A hidden element is public.
   Avoid runtime path construction, fetch, modules, workers, base tags, local
   iframes and links to sibling documents.
 
+## Optional 3D turntable
+
+For a package, model or other CSS 3D object, copy `assets/widgets/turntable.js`
+beside the talk’s deck.js and load it first with a deferred classic script.
+Keep the original template intact. Use one perspective container with a
+`data-model` child. Put transforms for individual faces on the grandchildren.
+The controller owns the model’s transform. Use local photos and document
+which faces you reconstructed.
+
+```html
+<div data-turntable data-duration-ms="16000" data-tilt-shrink="0.18"
+     style="perspective:150rem" role="img"
+     aria-label="Drag to rotate the object. Double-click to restart.">
+  <div data-model style="transform-style:preserve-3d">
+    <!-- Size the model and position its faces in the talk's theme. -->
+  </div>
+</div>
+```
+
+In the talk’s copy of deck.js, build a map once after declaring `current`.
+
+```js
+const models = new Map([...document.querySelectorAll('[data-turntable]')]
+  .map(view => [view, createTurntable(view, update)]));
+```
+
+In `show`, include `[data-turntable]` alongside video and audio when finding
+the first visible element. Use `models.get(element) || element` as the clip
+both for comparison and assignment. Check `clip.hasAttribute?.('data-once')`
+in both motion handlers. Hide the mute button for clips with `clip.flip`.
+Call `clip.flip()` for F when available and keep the normal fallback elsewhere.
+P, R, visibility and reduced motion then use the same playback controls as video.
+The optional shrink fraction leaves room for large manual tilts.
+
+Test that drag pauses at the chosen angle, a click stays on the slide and
+double-click or double-tap resumes from the first pose. Confirm normal reveal
+navigation outside the object. In reduced motion wait for manual playback.
+
 ## Prepare notes and both builds
 
 Write the speaker's context, evidence, cues, transitions and exact demo
