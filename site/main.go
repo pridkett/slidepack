@@ -377,6 +377,8 @@ func writeLLMSIndex(outDir string, all []page) error {
 	fmt.Fprintf(&b, "- [Full text](%s/llms-full.txt): every page above, concatenated as Markdown.\n", BaseURL)
 
 	b.WriteString("\n## Working with slidepack\n\n")
+	b.WriteString("- Run `slidepack skill` for complete authoring instructions, and\n")
+	b.WriteString("  `slidepack skill -o <directory>` for the starter deck and tools they use.\n")
 	b.WriteString("- Edit the source directory, never the packed .html file. Reading its base64\n")
 	b.WriteString("  payload yields nothing useful; run `slidepack unpack` instead.\n")
 	b.WriteString("- Run `slidepack validate --json <dir>` and match on the stable `code` field.\n")

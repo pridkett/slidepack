@@ -18,6 +18,21 @@ file has a command:
 | the actual bytes | `slidepack unpack deck.html -o ./deck` |
 | to know whether it is intact | `slidepack validate deck.html` |
 
+## Start with the skill
+
+```bash
+slidepack skill                       # print the authoring instructions
+slidepack skill -o ./slidepack-skill  # write them with the templates and tools
+```
+
+The authoring skill is compiled into the binary, along with a starter deck,
+presenter controls, widgets, a build script and the format documentation. It
+needs no network access and always matches the installed version.
+
+To install it permanently, write it to a skills directory, such as
+`~/.claude/skills/slidepack-authoring` for Claude Code. Add `--force` to update
+an existing copy.
+
 ## Learn the interface, do not scrape it
 
 ```bash
@@ -39,7 +54,7 @@ what to change.
   "$schema": "https://slidepack.dev/schema/cli-interface/v1",
   "name": "slidepack",
   "formatVersion": 1,
-  "commands": [ "…pack, unpack, validate, inspect, serve, version, help…" ],
+  "commands": [ "…pack, unpack, validate, inspect, serve, skill, version, help…" ],
   "exitCodes": [ { "code": 3, "name": "invalid", "summary": "…" } ],
   "diagnostics": [
     {

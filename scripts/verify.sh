@@ -146,6 +146,20 @@ run_expect 0 "$BIN" inspect "$SMOKE/basic.html"
 run_expect 0 "$BIN" inspect --json "$SMOKE/basic.html"
 run_expect 0 "$BIN" unpack "$SMOKE/basic.html" -o "$SMOKE/restored"
 
+# The skill must work from the binary alone, so start a talk from the exported
+# copy, outside the repository, with the exported builder.
+run_expect 0 "$BIN" skill
+run_expect 0 "$BIN" skill --list
+run_expect 0 "$BIN" skill -o "$SMOKE/skill"
+run_expect 1 "$BIN" skill -o "$SMOKE/skill"                            # refuses to overwrite
+run_expect 0 "$BIN" skill -o "$SMOKE/skill" --force
+mkdir "$SMOKE/talk"
+cp -R "$SMOKE/skill/assets/templates/live-demo" "$SMOKE/talk/deck"
+cp "$SMOKE/skill/assets/presenter-cues.html" "$SMOKE/talk/cues.html"
+cp "$SMOKE/skill/assets/build.py" "$SMOKE/talk/"
+run_expect 0 env SLIDEPACK_BIN="$BIN" python3 "$SMOKE/talk/build.py"
+run_expect 0 "$BIN" validate --strict "$SMOKE/talk/dist/audience.html"
+
 # Exactly one file, no companion directory (AC-002).
 produced=$(find "$SMOKE" -maxdepth 1 -name 'basic*' | wc -l | tr -d ' ')
 if [[ "$produced" != "1" ]]; then
